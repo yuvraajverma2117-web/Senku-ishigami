@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Senku Tracker — 10 Billion % Efficient</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --panel: #0f1628;
+    --border: #1e3a5f;
+    --accent: #00d4ff;
+    --accent2: #ff6b35;
+    --accent3: #39ff14;
+    --text: #c8e6ff;
+    --muted: #4a6080;
+    --glow: 0 0 20px rgba(0,212,255,0.3);
+  }
+
+- { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+background: var(–bg);
+color: var(–text);
+font-family: ‘Share Tech Mono’, monospace;
+min-height: 100vh;
+overflow-x: hidden;
+}
+
+body::before {
+content: ‘’;
+position: fixed;
+inset: 0;
+background:
+radial-gradient(ellipse at 20% 20%, rgba(0,212,255,0.04) 0%, transparent 60%),
+radial-gradient(ellipse at 80% 80%, rgba(255,107,53,0.04) 0%, transparent 60%);
+pointer-events: none;
+z-index: 0;
+}
+
+/* Grid lines background */
+body::after {
+content: ‘’;
+position: fixed;
+inset: 0;
+background-image:
+linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
+linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
+background-size: 40px 40px;
+pointer-events: none;
+z-index: 0;
+}
+
+.container {
+position: relative;
+z-index: 1;
+max-width: 900px;
+margin: 0 auto;
+padding: 20px;
+}
+
+header {
+text-align: center;
+padding: 30px 0 20px;
+}
+
+.logo {
+font-family: ‘Orbitron’, sans-serif;
+font-size: clamp(1.4rem, 5vw, 2.4rem);
+font-weight: 900;
+color: var(–accent);
+text-shadow: var(–glow);
+letter-spacing: 4px;
+text-transform: uppercase;
+}
+
+.logo span { color: var(–accent2); }
+
+.tagline {
+font-size: 0.7rem;
+color: var(–muted);
+letter-spacing: 3px;
+margin-top: 6px;
+text-transform: uppercase;
+}
+
+/* Date bar */
+.date-bar {
+display: flex;
+justify-content: space-between;
+align-items: center;
+background: var(–panel);
+border: 1px solid var(–border);
+padding: 10px 16px;
+margin: 20px 0 16px;
+font-size: 0.72rem;
+color: var(–muted);
+}
+
+.date-bar .live { color: var(–accent3); animation: blink 1.2s infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+/* Tabs */
+.tabs {
+display: flex;
+gap: 4px;
+margin-bottom: 0;
+overflow-x: auto;
+padding-bottom: 2px;
+}
+
+.tabs::-webkit-scrollbar { height: 2px; }
+.tabs::-webkit-scrollbar-track { background: var(–border); }
+.tabs::-webkit-scrollbar-thumb { background: var(–accent); }
+
+.tab-btn {
+background: var(–panel);
+border: 1px solid var(–border);
+border-bottom: none;
+color: var(–muted);
+font-family: ‘Orbitron’, sans-serif;
+font-size: 0.6rem;
+letter-spacing: 2px;
+padding: 10px 16px;
+cursor: pointer;
+text-transform: uppercase;
+white-space: nowrap;
+transition: all 0.2s;
+position: relative;
+}
+
+.tab-btn:hover { color: var(–accent); border-color: var(–accent); }
+
+.tab-btn.active {
+background: var(–bg);
+color: var(–accent);
+border-color: var(–accent);
+border-bottom: 1px solid var(–bg);
+text-shadow: var(–glow);
+}
+
+.tab-btn.active::before {
+content: ‘’;
+position: absolute;
+top: 0; left: 0; right: 0;
+height: 2px;
+background: var(–accent);
+box-shadow: var(–glow);
+}
+
+.tab-icon { font-size: 1rem; margin-right: 6px; }
+
+/* Panel */
+.panel {
+background: var(–panel);
+border: 1px solid var(–accent);
+box-shadow: var(–glow);
+padding: 24px;
+display: none;
+animation: fadeIn 0.3s ease;
+}
+
+.panel.active { display: block; }
+
+@keyframes fadeIn { from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:translateY(0)} }
+
+/* Section heading */
+.section-title {
+font-family: ‘Orbitron’, sans-serif;
+font-size: 0.8rem;
+letter-spacing: 3px;
+color: var(–accent);
+text-transform: uppercase;
+margin-bottom: 20px;
+display: flex;
+align-items: center;
+gap: 10px;
+}
+
+.section-title::after {
+content: ‘’;
+flex: 1;
+height: 1px;
+background: linear-gradient(90deg, var(–border), transparent);
+}
+
+/* Stats row */
+.stats-row {
+display: grid;
+grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+gap: 12px;
+margin-bottom: 24px;
+}
+
+.stat-box {
+background: rgba(0,212,255,0.04);
+border: 1px solid var(–border);
+padding: 14px;
+text-align: center;
+transition: border-color 0.2s;
+}
+
+.stat-box:hover { border-color: var(–accent); }
+
+.stat-num {
+font-family: ‘Orbitron’, sans-serif;
+font-size: 1.8rem;
+font-weight: 700;
+color: var(–accent);
+text-shadow: var(–glow);
+line-height: 1;
+}
+
+.stat-label {
+font-size: 0.6rem;
+color: var(–muted);
+letter-spacing: 2px;
+text-transform: uppercase;
+margin-top: 6px;
+}
+
+/* Log entry row */
+.log-row {
+display: flex;
+gap: 10px;
+margin-bottom: 16px;
+flex-wrap: wrap;
+}
+
+.input-group {
+display: flex;
+flex-direction: column;
+gap: 4px;
+flex: 1;
+min-width: 100px;
+}
+
+label {
+font-size: 0.6rem;
+letter-spacing: 2px;
+color: var(–muted);
+text-transform: uppercase;
+}
+
+input, select, textarea {
+background: rgba(0,0,0,0.4);
+border: 1px solid var(–border);
+color: var(–text);
+font-family: ‘Share Tech Mono’, monospace;
+font-size: 0.82rem;
+padding: 10px 12px;
+outline: none;
+width: 100%;
+transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+input:focus, select:focus, textarea:focus {
+border-color: var(–accent);
+box-shadow: 0 0 10px rgba(0,212,255,0.15);
+}
+
+select option { background: var(–panel); }
+
+textarea { resize: vertical; min-height: 60px; }
+
+/* Buttons */
+.btn {
+font-family: ‘Orbitron’, sans-serif;
+font-size: 0.65rem;
+letter-spacing: 2px;
+text-transform: uppercase;
+padding: 12px 20px;
+border: 1px solid;
+cursor: pointer;
+transition: all 0.2s;
+white-space: nowrap;
+}
+
+.btn-primary {
+background: var(–accent);
+border-color: var(–accent);
+color: var(–bg);
+}
+
+.btn-primary:hover {
+background: transparent;
+color: var(–accent);
+box-shadow: var(–glow);
+}
+
+.btn-danger {
+background: transparent;
+border-color: #ff3355;
+color: #ff3355;
+font-size: 0.6rem;
+padding: 4px 10px;
+}
+
+.btn-danger:hover { background: rgba(255,51,85,0.15); }
+
+/* Timer */
+.timer-display {
+font-family: ‘Orbitron’, sans-serif;
+font-size: clamp(2rem, 8vw, 3.5rem);
+font-weight: 900;
+color: var(–accent3);
+text-shadow: 0 0 30px rgba(57,255,20,0.4);
+text-align: center;
+letter-spacing: 6px;
+padding: 20px 0;
+border: 1px solid rgba(57,255,20,0.2);
+background: rgba(57,255,20,0.02);
+margin: 16px 0;
+}
+
+.timer-controls {
+display: flex;
+gap: 10px;
+justify-content: center;
+flex-wrap: wrap;
+}
+
+.btn-green {
+background: var(–accent3);
+border-color: var(–accent3);
+color: var(–bg);
+}
+
+.btn-green:hover { background: transparent; color: var(–accent3); box-shadow: 0 0 20px rgba(57,255,20,0.3); }
+
+.btn-orange {
+background: transparent;
+border-color: var(–accent2);
+color: var(–accent2);
+}
+
+.btn-orange:hover { background: rgba(255,107,53,0.15); }
+
+/* Log list */
+.log-list {
+margin-top: 20px;
+}
+
+.log-item {
+display: flex;
+align-items: center;
+justify-content: space-between;
+padding: 10px 14px;
+border-left: 2px solid var(–accent);
+background: rgba(0,212,255,0.03);
+margin-bottom: 8px;
+font-size: 0.78rem;
+gap: 10px;
+animation: slideIn 0.3s ease;
+flex-wrap: wrap;
+}
+
+@keyframes slideIn { from{opacity:0;transform:translateX(-10px)} to{opacity:1;transform:translateX(0)} }
+
+.log-item.dishes { border-color: #ff6b35; background: rgba(255,107,53,0.03); }
+.log-item.study  { border-color: #a855f7; background: rgba(168,85,247,0.03); }
+.log-item.work   { border-color: #00d4ff; background: rgba(0,212,255,0.03); }
+.log-item.other  { border-color: #39ff14; background: rgba(57,255,20,0.03); }
+
+.log-meta { color: var(–muted); font-size: 0.65rem; }
+.log-main { flex: 1; }
+
+/* Progress bar */
+.progress-wrap {
+margin-bottom: 16px;
+}
+
+.progress-label {
+display: flex;
+justify-content: space-between;
+font-size: 0.65rem;
+color: var(–muted);
+margin-bottom: 6px;
+}
+
+.progress-bar {
+height: 6px;
+background: rgba(255,255,255,0.05);
+border: 1px solid var(–border);
+overflow: hidden;
+}
+
+.progress-fill {
+height: 100%;
+background: linear-gradient(90deg, var(–accent), var(–accent3));
+box-shadow: 0 0 10px rgba(0,212,255,0.5);
+transition: width 0.5s ease;
+}
+
+/* Empty state */
+.empty {
+text-align: center;
+color: var(–muted);
+font-size: 0.7rem;
+letter-spacing: 2px;
+padding: 30px;
+border: 1px dashed var(–border);
+}
+
+/* Achievement badge */
+.badges {
+display: flex;
+gap: 10px;
+flex-wrap: wrap;
+margin-top: 12px;
+}
+
+.badge {
+background: rgba(0,212,255,0.08);
+border: 1px solid var(–border);
+padding: 6px 12px;
+font-size: 0.65rem;
+letter-spacing: 1px;
+color: var(–muted);
+}
+
+.badge.earned {
+border-color: var(–accent3);
+color: var(–accent3);
+background: rgba(57,255,20,0.08);
+text-shadow: 0 0 10px rgba(57,255,20,0.4);
+}
+
+/* Dashboard overview */
+.overview-grid {
+display: grid;
+grid-template-columns: 1fr 1fr;
+gap: 16px;
+margin-bottom: 20px;
+}
+
+@media(max-width: 500px) {
+.overview-grid { grid-template-columns: 1fr; }
+.log-row { flex-direction: column; }
+}
+
+.overview-card {
+background: rgba(0,0,0,0.3);
+border: 1px solid var(–border);
+padding: 16px;
+position: relative;
+overflow: hidden;
+}
+
+.overview-card::before {
+content: ‘’;
+position: absolute;
+top: 0; left: 0; right: 0;
+height: 2px;
+}
+
+.overview-card.dishes::before { background: var(–accent2); }
+.overview-card.work::before { background: var(–accent); }
+.overview-card.study::before { background: #a855f7; }
+.overview-card.other::before { background: var(–accent3); }
+
+.card-emoji { font-size: 1.6rem; margin-bottom: 8px; }
+.card-title { font-family: ‘Orbitron’, sans-serif; font-size: 0.6rem; letter-spacing: 2px; color: var(–muted); text-transform: uppercase; }
+.card-num { font-family: ‘Orbitron’, sans-serif; font-size: 1.6rem; font-weight: 700; color: var(–text); margin: 4px 0; }
+.card-sub { font-size: 0.65rem; color: var(–muted); }
+
+/* Notification */
+.notif {
+position: fixed;
+bottom: 20px;
+right: 20px;
+background: var(–accent);
+color: var(–bg);
+font-family: ‘Orbitron’, sans-serif;
+font-size: 0.65rem;
+letter-spacing: 2px;
+padding: 12px 20px;
+z-index: 999;
+animation: notifIn 0.3s ease, notifOut 0.3s ease 2.2s forwards;
+box-shadow: var(–glow);
+}
+
+@keyframes notifIn { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+@keyframes notifOut { to{opacity:0;transform:translateY(20px)} }
+</style>
+
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="logo">SENKU <span>TRACKER</span></div>
+    <div class="tagline">10,000,000,000% Efficiency System</div>
+  </header>
+
+  <div class="date-bar">
+    <span id="dateStr">—</span>
+    <span class="live">● LIVE</span>
+    <span id="timeStr">—</span>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('dashboard')"><span class="tab-icon">📊</span>Dashboard</button>
+    <button class="tab-btn" onclick="switchTab('dishes')"><span class="tab-icon">🍽️</span>Dishes</button>
+    <button class="tab-btn" onclick="switchTab('work')"><span class="tab-icon">💼</span>Work</button>
+    <button class="tab-btn" onclick="switchTab('study')"><span class="tab-icon">📚</span>Study</button>
+    <button class="tab-btn" onclick="switchTab('other')"><span class="tab-icon">⚡</span>Other</button>
+  </div>
+
+  <!-- DASHBOARD -->
+
+  <div id="tab-dashboard" class="panel active">
+    <div class="section-title">⚛ Today's Overview</div>
+    <div class="overview-grid">
+      <div class="overview-card dishes">
+        <div class="card-emoji">🍽️</div>
+        <div class="card-title">Dishes Washed</div>
+        <div class="card-num" id="dash-dishes">0</div>
+        <div class="card-sub">plates today</div>
+      </div>
+      <div class="overview-card work">
+        <div class="card-emoji">💼</div>
+        <div class="card-title">Work Sessions</div>
+        <div class="card-num" id="dash-work">0 min</div>
+        <div class="card-sub">time logged</div>
+      </div>
+      <div class="overview-card study">
+        <div class="card-emoji">📚</div>
+        <div class="card-title">Study Sessions</div>
+        <div class="card-num" id="dash-study">0 min</div>
+        <div class="card-sub">time logged</div>
+      </div>
+      <div class="overview-card other">
+        <div class="card-emoji">⚡</div>
+        <div class="card-title">Other Tasks</div>
+        <div class="card-num" id="dash-other">0</div>
+        <div class="card-sub">completed</div>
+      </div>
+    </div>
+
+```
+<div class="section-title">📈 All-Time Stats</div>
+<div class="stats-row">
+  <div class="stat-box">
+    <div class="stat-num" id="total-dishes">0</div>
+    <div class="stat-label">Total Dishes</div>
+  </div>
+  <div class="stat-box">
+    <div class="stat-num" id="total-work">0</div>
+    <div class="stat-label">Work Hours</div>
+  </div>
+  <div class="stat-box">
+    <div class="stat-num" id="total-study">0</div>
+    <div class="stat-label">Study Hours</div>
+  </div>
+  <div class="stat-box">
+    <div class="stat-num" id="streak">0</div>
+    <div class="stat-label">Day Streak</div>
+  </div>
+</div>
+
+<div class="section-title">🏆 Achievements</div>
+<div class="badges" id="badges">
+  <div class="badge" id="badge-10">🍽️ 10 Dishes</div>
+  <div class="badge" id="badge-50">🍽️ 50 Dishes</div>
+  <div class="badge" id="badge-work1">⏱ 1hr Work</div>
+  <div class="badge" id="badge-study1">📖 1hr Study</div>
+  <div class="badge" id="badge-all">🔬 All-Rounder</div>
+</div>
+```
+
+  </div>
+
+  <!-- DISHES -->
+
+  <div id="tab-dishes" class="panel">
+    <div class="section-title">🍽️ Dish Log</div>
+    <div class="log-row">
+      <div class="input-group" style="flex:0 0 140px">
+        <label>Dishes Washed</label>
+        <input type="number" id="dish-count" placeholder="e.g. 12" min="1">
+      </div>
+      <div class="input-group">
+        <label>Time Taken (min)</label>
+        <input type="number" id="dish-time" placeholder="e.g. 15" min="1">
+      </div>
+      <div class="input-group">
+        <label>Notes</label>
+        <input type="text" id="dish-note" placeholder="after dinner...">
+      </div>
+      <div class="input-group" style="flex:0 0 auto; justify-content:flex-end;">
+        <label>&nbsp;</label>
+        <button class="btn btn-primary" onclick="logDishes()">LOG</button>
+      </div>
+    </div>
+
+```
+<!-- Timer -->
+<div class="section-title">⏱ Dish Timer</div>
+<div class="timer-display" id="dish-timer">00:00:00</div>
+<div class="timer-controls">
+  <button class="btn btn-green" onclick="startTimer('dish')">START</button>
+  <button class="btn btn-orange" onclick="pauseTimer('dish')">PAUSE</button>
+  <button class="btn btn-danger" onclick="resetTimer('dish')">RESET</button>
+</div>
+
+<div class="log-list" id="dish-log-list"></div>
+```
+
+  </div>
+
+  <!-- WORK -->
+
+  <div id="tab-work" class="panel">
+    <div class="section-title">💼 Work Log</div>
+    <div class="log-row">
+      <div class="input-group">
+        <label>Task</label>
+        <input type="text" id="work-task" placeholder="e.g. Report writing">
+      </div>
+      <div class="input-group" style="flex:0 0 140px">
+        <label>Duration (min)</label>
+        <input type="number" id="work-duration" placeholder="e.g. 45" min="1">
+      </div>
+      <div class="input-group" style="flex:0 0 auto; justify-content:flex-end;">
+        <label>&nbsp;</label>
+        <button class="btn btn-primary" onclick="logWork()">LOG</button>
+      </div>
+    </div>
+
+```
+<!-- Goals -->
+<div class="section-title">🎯 Daily Goal</div>
+<div class="progress-wrap">
+  <div class="progress-label">
+    <span>Work Progress</span>
+    <span id="work-progress-label">0 / 480 min</span>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="work-progress-bar" style="width:0%"></div></div>
+</div>
+
+<!-- Timer -->
+<div class="section-title">⏱ Work Timer</div>
+<div class="timer-display" id="work-timer">00:00:00</div>
+<div class="timer-controls">
+  <button class="btn btn-green" onclick="startTimer('work')">START</button>
+  <button class="btn btn-orange" onclick="pauseTimer('work')">PAUSE</button>
+  <button class="btn btn-danger" onclick="resetTimer('work')">RESET</button>
+</div>
+
+<div class="log-list" id="work-log-list"></div>
+```
+
+  </div>
+
+  <!-- STUDY -->
+
+  <div id="tab-study" class="panel">
+    <div class="section-title">📚 Study Log</div>
+    <div class="log-row">
+      <div class="input-group">
+        <label>Subject</label>
+        <input type="text" id="study-subject" placeholder="e.g. Chemistry">
+      </div>
+      <div class="input-group">
+        <label>Topic</label>
+        <input type="text" id="study-topic" placeholder="e.g. Atomic structure">
+      </div>
+      <div class="input-group" style="flex:0 0 120px">
+        <label>Duration (min)</label>
+        <input type="number" id="study-duration" placeholder="e.g. 60" min="1">
+      </div>
+      <div class="input-group" style="flex:0 0 auto; justify-content:flex-end;">
+        <label>&nbsp;</label>
+        <button class="btn btn-primary" onclick="logStudy()">LOG</button>
+      </div>
+    </div>
+
+```
+<!-- Goals -->
+<div class="section-title">🎯 Daily Goal</div>
+<div class="progress-wrap">
+  <div class="progress-label">
+    <span>Study Progress</span>
+    <span id="study-progress-label">0 / 120 min</span>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="study-progress-bar" style="width:0%"></div></div>
+</div>
+
+<!-- Timer -->
+<div class="section-title">⏱ Study Timer</div>
+<div class="timer-display" id="study-timer">00:00:00</div>
+<div class="timer-controls">
+  <button class="btn btn-green" onclick="startTimer('study')">START</button>
+  <button class="btn btn-orange" onclick="pauseTimer('study')">PAUSE</button>
+  <button class="btn btn-danger" onclick="resetTimer('study')">RESET</button>
+</div>
+
+<div class="log-list" id="study-log-list"></div>
+```
+
+  </div>
+
+  <!-- OTHER -->
+
+  <div id="tab-other" class="panel">
+    <div class="section-title">⚡ Other Tasks</div>
+    <div class="log-row">
+      <div class="input-group">
+        <label>Category</label>
+        <select id="other-cat">
+          <option value="exercise">🏋️ Exercise</option>
+          <option value="cooking">🍳 Cooking</option>
+          <option value="cleaning">🧹 Cleaning</option>
+          <option value="errands">🏃 Errands</option>
+          <option value="hobby">🎨 Hobby</option>
+          <option value="other">⚡ Other</option>
+        </select>
+      </div>
+      <div class="input-group">
+        <label>Task Name</label>
+        <input type="text" id="other-name" placeholder="e.g. 30 min run">
+      </div>
+      <div class="input-group" style="flex:0 0 120px">
+        <label>Duration (min)</label>
+        <input type="number" id="other-duration" placeholder="optional">
+      </div>
+      <div class="input-group" style="flex:0 0 auto; justify-content:flex-end;">
+        <label>&nbsp;</label>
+        <button class="btn btn-primary" onclick="logOther()">LOG</button>
+      </div>
+    </div>
+
+```
+<div class="log-list" id="other-log-list"></div>
+```
+
+  </div>
+</div>
+
+<script>
+// ── Storage helpers ──────────────────────────────────────────────────────────
+const KEY = 'senku_tracker_v1';
+
+function getData() {
+  try { return JSON.parse(localStorage.getItem(KEY)) || { logs: [], timers: {} }; }
+  catch { return { logs: [], timers: {} }; }
+}
+
+function saveData(d) { localStorage.setItem(KEY, JSON.stringify(d)); }
+
+// ── Clock ────────────────────────────────────────────────────────────────────
+function updateClock() {
+  const now = new Date();
+  document.getElementById('dateStr').textContent =
+    now.toLocaleDateString('en-US', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+  document.getElementById('timeStr').textContent =
+    now.toLocaleTimeString('en-US', { hour12: false });
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// ── Tabs ─────────────────────────────────────────────────────────────────────
+function switchTab(id) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  event.currentTarget.classList.add('active');
+  if (id === 'dashboard') refreshDashboard();
+}
+
+// ── Timers ───────────────────────────────────────────────────────────────────
+const timerState = { dish: { running: false, elapsed: 0, interval: null },
+                     work: { running: false, elapsed: 0, interval: null },
+                     study: { running: false, elapsed: 0, interval: null } };
+
+function fmt(s) {
+  const h = String(Math.floor(s/3600)).padStart(2,'0');
+  const m = String(Math.floor((s%3600)/60)).padStart(2,'0');
+  const sec = String(s%60).padStart(2,'0');
+  return `${h}:${m}:${sec}`;
+}
+
+function startTimer(t) {
+  const st = timerState[t];
+  if (st.running) return;
+  st.running = true;
+  st.interval = setInterval(() => {
+    st.elapsed++;
+    document.getElementById(t + '-timer').textContent = fmt(st.elapsed);
+  }, 1000);
+}
+
+function pauseTimer(t) {
+  const st = timerState[t];
+  st.running = false;
+  clearInterval(st.interval);
+  // auto-fill duration field if available
+  const min = Math.round(st.elapsed / 60);
+  if (t === 'dish' && min > 0) document.getElementById('dish-time').value = min;
+  if (t === 'work' && min > 0) document.getElementById('work-duration').value = min;
+  if (t === 'study' && min > 0) document.getElementById('study-duration').value = min;
+}
+
+function resetTimer(t) {
+  clearInterval(timerState[t].interval);
+  timerState[t] = { running: false, elapsed: 0, interval: null };
+  document.getElementById(t + '-timer').textContent = '00:00:00';
+}
+
+// ── Logging ──────────────────────────────────────────────────────────────────
+function notify(msg) {
+  document.querySelectorAll('.notif').forEach(n => n.remove());
+  const el = document.createElement('div');
+  el.className = 'notif';
+  el.textContent = msg;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 2600);
+}
+
+function todayStr() { return new Date().toISOString().split('T')[0]; }
+
+function logDishes() {
+  const count = parseInt(document.getElementById('dish-count').value);
+  const time  = parseInt(document.getElementById('dish-time').value) || 0;
+  const note  = document.getElementById('dish-note').value.trim();
+  if (!count || count < 1) { notify('⚠ Enter dish count!'); return; }
+
+  const d = getData();
+  d.logs.push({ type:'dishes', count, time, note, date: todayStr(), ts: Date.now() });
+  saveData(d);
+  document.getElementById('dish-count').value = '';
+  document.getElementById('dish-time').value = '';
+  document.getElementById('dish-note').value = '';
+  renderLogs('dishes');
+  refreshDashboard();
+  notify(`✅ Logged ${count} dishes!`);
+}
+
+function logWork() {
+  const task     = document.getElementById('work-task').value.trim();
+  const duration = parseInt(document.getElementById('work-duration').value);
+  if (!task) { notify('⚠ Enter task name!'); return; }
+  if (!duration || duration < 1) { notify('⚠ Enter duration!'); return; }
+
+  const d = getData();
+  d.logs.push({ type:'work', task, duration, date: todayStr(), ts: Date.now() });
+  saveData(d);
+  document.getElementById('work-task').value = '';
+  document.getElementById('work-duration').value = '';
+  renderLogs('work');
+  refreshDashboard();
+  updateWorkProgress();
+  notify(`✅ Logged ${duration} min of work!`);
+}
+
+function logStudy() {
+  const subject  = document.getElementById('study-subject').value.trim();
+  const topic    = document.getElementById('study-topic').value.trim();
+  const duration = parseInt(document.getElementById('study-duration').value);
+  if (!subject) { notify('⚠ Enter subject!'); return; }
+  if (!duration || duration < 1) { notify('⚠ Enter duration!'); return; }
+
+  const d = getData();
+  d.logs.push({ type:'study', subject, topic, duration, date: todayStr(), ts: Date.now() });
+  saveData(d);
+  document.getElementById('study-subject').value = '';
+  document.getElementById('study-topic').value = '';
+  document.getElementById('study-duration').value = '';
+  renderLogs('study');
+  refreshDashboard();
+  updateStudyProgress();
+  notify(`✅ Logged ${duration} min of study!`);
+}
+
+function logOther() {
+  const cat      = document.getElementById('other-cat').value;
+  const name     = document.getElementById('other-name').value.trim();
+  const duration = parseInt(document.getElementById('other-duration').value) || 0;
+  if (!name) { notify('⚠ Enter task name!'); return; }
+
+  const d = getData();
+  d.logs.push({ type:'other', cat, name, duration, date: todayStr(), ts: Date.now() });
+  saveData(d);
+  document.getElementById('other-name').value = '';
+  document.getElementById('other-duration').value = '';
+  renderLogs('other');
+  refreshDashboard();
+  notify(`✅ Logged: ${name}!`);
+}
+
+function deleteLog(ts) {
+  const d = getData();
+  d.logs = d.logs.filter(l => l.ts !== ts);
+  saveData(d);
+  renderAllLogs();
+  refreshDashboard();
+  notify('🗑 Entry deleted');
+}
+
+// ── Render logs ───────────────────────────────────────────────────────────────
+function timeAgo(ts) {
+  const diff = Math.floor((Date.now() - ts) / 60000);
+  if (diff < 1) return 'just now';
+  if (diff < 60) return `${diff}m ago`;
+  if (diff < 1440) return `${Math.floor(diff/60)}h ago`;
+  return `${Math.floor(diff/1440)}d ago`;
+}
+
+function renderLogs(type) {
+  const d = getData();
+  const logs = d.logs.filter(l => l.type === type).reverse();
+  const el = document.getElementById(type + '-log-list');
+  if (!el) return;
+
+  if (logs.length === 0) {
+    el.innerHTML = '<div class="empty">NO ENTRIES YET — START LOGGING</div>';
+    return;
+  }
+
+  el.innerHTML = logs.map(l => {
+    let main = '';
+    if (type === 'dishes') main = `<b>${l.count}</b> dishes${l.time ? ` in ${l.time} min` : ''}${l.note ? ` — ${l.note}` : ''}`;
+    if (type === 'work')   main = `<b>${l.task}</b> — ${l.duration} min`;
+    if (type === 'study')  main = `<b>${l.subject}</b>${l.topic ? `: ${l.topic}` : ''} — ${l.duration} min`;
+    if (type === 'other')  main = `<b>${l.name}</b>${l.duration ? ` — ${l.duration} min` : ''}`;
+    return `<div class="log-item ${type}">
+      <div class="log-main">${main}</div>
+      <div class="log-meta">${timeAgo(l.ts)}</div>
+      <button class="btn btn-danger" onclick="deleteLog(${l.ts})">DEL</button>
+    </div>`;
+  }).join('');
+}
+
+function renderAllLogs() {
+  ['dishes','work','study','other'].forEach(renderLogs);
+}
+
+// ── Progress bars ─────────────────────────────────────────────────────────────
+function updateWorkProgress() {
+  const d = getData();
+  const today = d.logs.filter(l => l.type === 'work' && l.date === todayStr());
+  const total = today.reduce((s, l) => s + l.duration, 0);
+  const goal = 480;
+  const pct = Math.min(100, (total / goal) * 100);
+  document.getElementById('work-progress-bar').style.width = pct + '%';
+  document.getElementById('work-progress-label').textContent = `${total} / ${goal} min`;
+}
+
+function updateStudyProgress() {
+  const d = getData();
+  const today = d.logs.filter(l => l.type === 'study' && l.date === todayStr());
+  const total = today.reduce((s, l) => s + l.duration, 0);
+  const goal = 120;
+  const pct = Math.min(100, (total / goal) * 100);
+  document.getElementById('study-progress-bar').style.width = pct + '%';
+  document.getElementById('study-progress-label').textContent = `${total} / ${goal} min`;
+}
+
+// ── Dashboard ─────────────────────────────────────────────────────────────────
+function refreshDashboard() {
+  const d = getData();
+  const today = todayStr();
+
+  const todayDishes = d.logs.filter(l => l.type === 'dishes' && l.date === today)
+                             .reduce((s, l) => s + l.count, 0);
+  const todayWork   = d.logs.filter(l => l.type === 'work'   && l.date === today)
+                             .reduce((s, l) => s + l.duration, 0);
+  const todayStudy  = d.logs.filter(l => l.type === 'study'  && l.date === today)
+                             .reduce((s, l) => s + l.duration, 0);
+  const todayOther  = d.logs.filter(l => l.type === 'other'  && l.date === today).length;
+
+  document.getElementById('dash-dishes').textContent = todayDishes;
+  document.getElementById('dash-work').textContent   = todayWork + ' min';
+  document.getElementById('dash-study').textContent  = todayStudy + ' min';
+  document.getElementById('dash-other').textContent  = todayOther;
+
+  const allDishes = d.logs.filter(l => l.type === 'dishes').reduce((s, l) => s + l.count, 0);
+  const allWork   = d.logs.filter(l => l.type === 'work').reduce((s, l) => s + l.duration, 0);
+  const allStudy  = d.logs.filter(l => l.type === 'study').reduce((s, l) => s + l.duration, 0);
+
+  document.getElementById('total-dishes').textContent = allDishes;
+  document.getElementById('total-work').textContent   = (allWork / 60).toFixed(1);
+  document.getElementById('total-study').textContent  = (allStudy / 60).toFixed(1);
+
+  // Streak
+  const dates = [...new Set(d.logs.map(l => l.date))].sort().reverse();
+  let streak = 0;
+  let cur = new Date();
+  for (const date of dates) {
+    const dStr = cur.toISOString().split('T')[0];
+    if (date === dStr) { streak++; cur.setDate(cur.getDate() - 1); }
+    else break;
+  }
+  document.getElementById('streak').textContent = streak;
+
+  // Badges
+  const toggle = (id, earned) => {
+    const el = document.getElementById(id);
+    if (el) el.classList.toggle('earned', earned);
+  };
+  toggle('badge-10', allDishes >= 10);
+  toggle('badge-50', allDishes >= 50);
+  toggle('badge-work1', allWork >= 60);
+  toggle('badge-study1', allStudy >= 60);
+  toggle('badge-all', allDishes > 0 && allWork > 0 && allStudy > 0);
+}
+
+// ── Init ─────────────────────────────────────────────────────────────────────
+renderAllLogs();
+refreshDashboard();
+updateWorkProgress();
+updateStudyProgress();
+</script>
+
+</body>
+</html>
